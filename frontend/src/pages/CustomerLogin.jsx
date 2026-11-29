@@ -1,14 +1,33 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 
 function CustomerLogin() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [error, setError] = useState('')
   const navigate = useNavigate()
+  const location = useLocation()
+  const registerdata = location.state
 
   function handleSubmit(event) {
     event.preventDefault()
-    navigate('/dashboard')
+
+    if (email === '' || password === '') {
+      setError('Email and password are required')
+      return
+    }
+
+    if (!registerdata) {
+      setError('Please register first')
+      return
+    }
+
+    if (email === registerdata.email && password === registerdata.password) {
+      setError('')
+      navigate('/dashboard', { state: registerdata })
+    } else {
+      setError('Invalid email or password')
+    }
   }
 
   return (
@@ -33,7 +52,6 @@ function CustomerLogin() {
             type="email"
             value={email}
             onChange={(event) => setEmail(event.target.value)}
-            required
             className="w-full rounded border border-gray-400 px-3 py-2 text-base outline-none focus:border-blue-600"
           />
         </div>
@@ -50,10 +68,15 @@ function CustomerLogin() {
             type="password"
             value={password}
             onChange={(event) => setPassword(event.target.value)}
-            required
             className="w-full rounded border border-gray-400 px-3 py-2 text-base outline-none focus:border-blue-600"
           />
         </div>
+
+        {error && (
+          <p className="text-sm text-red-500">
+            {error}
+          </p>
+        )}
 
         <button
           type="submit"
