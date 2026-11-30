@@ -3,6 +3,8 @@ function JustForGitPush() {
         <div>
             <h1 >Just for Git Push</h1>
         </div>
+       
+       <h1>HIHIHI</h1>
       );
 }
 
