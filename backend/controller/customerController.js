@@ -27,19 +27,20 @@ const registerCustomer = async (req, res) => {
             })
         }
 
-        const existingCustomer = await Customer.findOne({ email })
+        const normalizedEmail = email.trim().toLowerCase()
+
+        const existingCustomer = await Customer.findOne({ email: normalizedEmail })
         if (existingCustomer) {
             return res.status(409).json({
                 success: false,
                 message: "A customer with this email already exists"
             })
         }
-
         const hashedPassword = await bcrypt.hash(password, 10)
 
         const customer = new Customer({
             name,
-            email,
+            email: normalizedEmail,
             phone,
             dateOfBirth,
             licenseNumber,
@@ -86,7 +87,8 @@ const loginCustomer = async (req, res) => {
             })
         }
 
-        const customer = await Customer.findOne({ email })
+        const normalizedEmail = email.trim().toLowerCase()
+        const customer = await Customer.findOne({ email: normalizedEmail })
         if (!customer) {
             return res.status(401).json({
                 success: false,
@@ -122,4 +124,21 @@ const loginCustomer = async (req, res) => {
     }
 }
 
-module.exports = { registerCustomer, loginCustomer }
+const getCustomers = async (req, res) => {
+    try {
+        const customers = await Customer.find().select("-password")
+
+        res.status(200).json({
+            success: true,
+            message: "Customers fetched successfully",
+            customers
+        })
+    } catch (error) {
+        res.status(500).json({
+            success: false,
+            message: "Could not fetch customers"
+        })
+    }
+}
+
+module.exports = { registerCustomer, loginCustomer, getCustomers }

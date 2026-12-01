@@ -9,6 +9,7 @@ import {
 } from 'react-router-dom'
 
 import AvailableBikes from './pages/AvailableBikes.jsx'
+import AdminDashboard from './pages/AdminDashboard.jsx'
 import CustomerDashboard from './pages/CustomerDashboard.jsx'
 import CustomerLogin from './pages/CustomerLogin.jsx'
 import CustomerRegister from './pages/CustomerRegister.jsx'
@@ -56,6 +57,7 @@ function AppContent() {
           <Route path="/login" element={<CustomerLogin />} />
           <Route path="/register" element={<CustomerRegister />} />
           <Route path="/dashboard" element={<CustomerDashboard />} />
+          <Route path="/admin-dashboard" element={<AdminDashboard />} />
           <Route path="/bikes" element={<AvailableBikes />} />
           <Route path="/bookings" element={<MyBookings />} />
           <Route path="*" element={<Navigate to="/login" replace />} />

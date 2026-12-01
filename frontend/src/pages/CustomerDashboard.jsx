@@ -1,24 +1,8 @@
-import { useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
-import API from '../component/api'
 
 function CustomerDashboard() {
   const location = useLocation()
   const userdata = location.state
-
-  useEffect(() => {
-    async function checkEndpoint() {
-      try {
-        const response = await API.get('/api/get')
-        console.log('success')
-        console.log(response.data)
-      } catch (error) {
-        console.log(error)
-      }
-    }
-
-    checkEndpoint()
-  }, [])
 
   return (
     <section>
@@ -32,6 +16,9 @@ function CustomerDashboard() {
         <div className="text-base text-gray-700">
           <p>Name: {userdata.name}</p>
           <p>Email: {userdata.email}</p>
+          <p>Phone: {userdata.phone}</p>
+          <p>Date of Birth: {userdata.dateOfBirth}</p>
+          <p>License Number: {userdata.licenseNumber}</p>
         </div>
       )}
 

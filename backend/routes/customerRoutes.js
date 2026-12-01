@@ -3,10 +3,12 @@ const router = express.Router()
 
 const {
     registerCustomer,
-    loginCustomer
+    loginCustomer,
+    getCustomers
 } = require("../controller/customerController")
 
 router.post("/register", registerCustomer)
 router.post("/login", loginCustomer)
+router.get("/", getCustomers)
 
 module.exports = router
