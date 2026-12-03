@@ -1,23 +1,34 @@
 
 import { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import API from '../component/api'
 
 function AdminDashboard() {
 
     const [customers, setCustomers] = useState([])
+    const [isAuthorized, setIsAuthorized] = useState(false)
+    const navigate = useNavigate()
 
     useEffect(() => {
         const getCustomers = async () => {
             try {
                 const response = await API.get('/api/customers')
                 setCustomers(response.data.customers)
+                setIsAuthorized(true)
             } catch (error) {
                 console.log(error)
+                if (error.response?.status === 401 || error.response?.status === 403) {
+                    navigate('/login', { replace: true })
+                }
             }
         }
 
         getCustomers()
-    }, [])
+    }, [navigate])
+
+    if (!isAuthorized) {
+        return null
+    }
     
 
     return (

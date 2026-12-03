@@ -24,10 +24,9 @@ function CustomerLogin() {
         password
       })
       if (response.data.success === true) {
+        localStorage.setItem('token', response.data.token)
         alert('Login successful')
-        navigate('/dashboard', {
-          state: response.data.customer
-        })
+        navigate('/dashboard')
       }
     } catch (error) {
       console.log(error)

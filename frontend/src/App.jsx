@@ -57,7 +57,14 @@ function AppContent() {
           <Route path="/login" element={<CustomerLogin />} />
           <Route path="/register" element={<CustomerRegister />} />
           <Route path="/dashboard" element={<CustomerDashboard />} />
-          <Route path="/admin-dashboard" element={<AdminDashboard />} />
+          <Route
+            path="/admin-dashboard"
+            element={
+              localStorage.getItem('token')
+                ? <AdminDashboard />
+                : <Navigate to="/login" replace />
+            }
+          />
           <Route path="/bikes" element={<AvailableBikes />} />
           <Route path="/bookings" element={<MyBookings />} />
           <Route path="*" element={<Navigate to="/login" replace />} />
