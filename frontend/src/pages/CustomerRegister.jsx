@@ -13,7 +13,7 @@ function CustomerRegister() {
 
   async function onSubmit(data) {
     try {
-      const response = await API.post('/api/customers/register', data)
+      const response = await API.post('/api/auth/register', data)
       if (response.data.success === true) {
         alert('Registration successful')
         navigate('/login')

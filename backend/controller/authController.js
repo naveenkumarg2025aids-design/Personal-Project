@@ -77,7 +77,7 @@ const registerCustomer = async (req, res) => {
     }
 }
 
-const loginCustomer = async (req, res) => {
+const loginCustomer = async (req, res, next) => {
     try {
         const { email, password } = req.body
 
@@ -105,10 +105,16 @@ const loginCustomer = async (req, res) => {
             })
         }
 
-        const token = jwt.sign({}, process.env.JWT_SECRET, {
-            subject: customer._id.toString(),
-            expiresIn: process.env.JWT_EXPIRES
-        })
+        const token = jwt.sign(
+            {
+                id: customer._id,
+                role: customer.role
+            },
+            process.env.JWT_SECRET,
+            {
+                expiresIn: "1d"
+            }
+        )
 
         res.status(200).json({
             success: true,
@@ -120,32 +126,13 @@ const loginCustomer = async (req, res) => {
                 email: customer.email,
                 phone: customer.phone,
                 dateOfBirth: customer.dateOfBirth,
-                licenseNumber: customer.licenseNumber
+                licenseNumber: customer.licenseNumber,
+                role: customer.role
             }
         })
     } catch (error) {
-        res.status(500).json({
-            success: false,
-            message: "Login failed"
-        })
+        next(error)
     }
 }
 
-const getCustomers = async (req, res) => {
-    try {
-        const customers = await Customer.find().select("-password")
-
-        res.status(200).json({
-            success: true,
-            message: "Customers fetched successfully",
-            customers
-        })
-    } catch (error) {
-        res.status(500).json({
-            success: false,
-            message: "Could not fetch customers"
-        })
-    }
-}
-
-module.exports = { registerCustomer, loginCustomer, getCustomers }
+module.exports = { registerCustomer, loginCustomer }

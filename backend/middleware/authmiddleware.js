@@ -2,52 +2,45 @@ const jwt = require("jsonwebtoken")
 const Customer = require("../models/customer")
 
 const authmiddleware = async (req, res, next) => {
-    const authorization = req.headers.authorization
-    const [scheme, token, ...extraParts] = authorization ? authorization.split(" ") : []
-
-    if (!scheme || scheme.toLowerCase() !== "bearer" || !token || extraParts.length > 0) {
-        return res.status(401).json({
-            success: false,
-            message: "Authentication token is required"
-        })
-    }
-
-    if (!process.env.JWT_SECRET) {
-        return res.status(500).json({
-            success: false,
-            message: "Authentication is not configured"
-        })
-    }
-
-    let decoded
     try {
-        decoded = jwt.verify(token, process.env.JWT_SECRET)
-    } catch (error) {
-        return res.status(401).json({
-            success: false,
-            message: "Invalid or expired token"
-        })
-    }
+        const authheader = req.headers.authorization
 
-    if (!decoded || typeof decoded !== "object" || !decoded.sub) {
-        return res.status(401).json({
-            success: false,
-            message: "Invalid or expired token"
-        })
-    }
-
-    try {
-        const customer = await Customer.findById(decoded.sub).select("-password")
-        if (!customer) {
-            return res.status(401).json({
+        if (!authheader || !authheader.startsWith("Bearer")) {
+            return res.status(400).json({
                 success: false,
-                message: "Invalid or expired token"
+                message: "Access denied, Token required"
             })
         }
 
-        req.user = customer
+        const token = authheader.split(" ")[1]
+
+        const decoded = jwt.verify(
+            token,
+            process.env.JWT_SECRET
+        )
+
+        const customer = await Customer.findById(decoded.id).select("_id role")
+
+        if (!customer) {
+            return res.status(400).json({
+                success: false,
+                message: "Customer account not found"
+            })
+        }
+
+        req.user = {
+            id: customer._id,
+            role: customer.role
+        }
+
         next()
     } catch (error) {
+        if (error.name === "TokenExpiredError" || error.name === "JsonWebTokenError") {
+            return res.status(401).json({
+                success: false,
+                message: "Invalid or Expired Token"
+            })
+        }
         return res.status(500).json({
             success: false,
             message: "Authentication failed"

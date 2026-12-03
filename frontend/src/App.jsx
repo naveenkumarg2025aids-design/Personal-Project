@@ -14,6 +14,7 @@ import CustomerDashboard from './pages/CustomerDashboard.jsx'
 import CustomerLogin from './pages/CustomerLogin.jsx'
 import CustomerRegister from './pages/CustomerRegister.jsx'
 import MyBookings from './pages/MyBookings.jsx'
+import Profile from './pages/profile.jsx'
 
 function AppContent() {
   const { pathname } = useLocation()
@@ -46,6 +47,10 @@ function AppContent() {
               My Bookings
             </Link>
 
+            <Link to="/profile" className="text-gray-700 hover:text-blue-700">
+              My Profile
+            </Link>
+
             <Link to="/login" className="text-gray-700 hover:text-blue-700">
               Customer Login
             </Link>
@@ -57,6 +62,7 @@ function AppContent() {
           <Route path="/login" element={<CustomerLogin />} />
           <Route path="/register" element={<CustomerRegister />} />
           <Route path="/dashboard" element={<CustomerDashboard />} />
+          <Route path="/profile" element={<Profile />} />
           <Route
             path="/admin-dashboard"
             element={

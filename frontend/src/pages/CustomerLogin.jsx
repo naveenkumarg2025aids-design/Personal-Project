@@ -19,14 +19,20 @@ function CustomerLogin() {
     event.preventDefault()
 
     try {
-      const response = await API.post('/api/customers/login', {
+      const response = await API.post('/api/auth/login', {
         email,
         password
       })
       if (response.data.success === true) {
         localStorage.setItem('token', response.data.token)
         alert('Login successful')
-        navigate('/dashboard')
+        if (response.data.customer.role === 'customer') {
+          navigate('/dashboard')
+        } else if (response.data.customer.role === 'admin') {
+          navigate('/admin-dashboard')
+        } else {
+          alert('Invalid role')
+        }
       }
     } catch (error) {
       console.log(error)
